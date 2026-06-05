@@ -4,9 +4,98 @@
   min-height: 100vh;
 }
 
+
+
 .admin-panel h2 {
   text-align: center;
   margin-bottom: 20px;
+}
+
+.download-btn {
+  margin-bottom: 15px;
+  padding: 10px 20px;
+  background-color: #28a745;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+
+.login-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background-color: #371d9c;
+}
+
+.login-box {
+  background-color: #fff;
+  padding: 40px;
+  border-radius: 10px;
+  width: 320px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+}
+
+.login-box h2 {
+  text-align: center;
+  margin-bottom: 24px;
+  color: #371d9c;
+  font-size: 22px;
+}
+
+.login-box input {
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 14px;
+  border-radius: 5px;
+  border: 1px solid #ccc;
+  font-size: 14px;
+  box-sizing: border-box;
+}
+
+.login-box input:focus {
+  outline: none;
+  border-color: #371d9c;
+  box-shadow: 0 0 0 2px rgba(55, 29, 156, 0.2);
+}
+
+.login-btn {
+  width: 100%;
+  padding: 10px;
+  background-color: #831442;
+  color: #fff;
+  border: none;
+  border-radius: 5px;
+  font-size: 15px;
+  cursor: pointer;
+  margin-top: 4px;
+}
+
+.login-btn:hover {
+  background-color: #a03540da;
+}
+
+.login-error {
+  color: #d61414;
+  font-size: 13px;
+  margin-bottom: 10px;
+  text-align: center;
+}
+
+.logout-btn {
+  padding: 8px 20px;
+  background-color: #d61414;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.logout-btn:hover {
+  background-color: #a80f0f;
 }
 
 .admin-panel table {
@@ -49,6 +138,8 @@
   border-radius: 5px;
   cursor: pointer;
 }
+
+
 
 .event-form button:hover {
   background-color: #a03540da;

@@ -83,13 +83,13 @@ app.listen(port, () => {
 });
 
 app.post('/api/events', upload.single('poster'), (req, res) => {
-  const { eventName, eventDate, venue, city, ticketPrice, eventTime } = req.body;
+  const { eventName, eventDate, venue, city, ticketPrice, eventTime, ticketing_url } = req.body;
   const posterPath = req.file.filename;
 
-  const sql = `INSERT INTO events (event_name, event_date, venue, city, ticket_price, event_time, poster) 
-               VALUES (?, ?, ?, ?, ?, ?, ?)`;
+  const sql = `INSERT INTO events (event_name, event_date, venue, city, ticket_price, event_time, poster,ticketing_url) 
+               VALUES (?, ?, ?, ?, ?, ?, ?,?)`;
 
-  const values = [eventName, eventDate, venue, city, ticketPrice, eventTime, posterPath];
+  const values = [eventName, eventDate, venue, city, ticketPrice, eventTime, posterPath,ticketing_url];
 
   db.query(sql, values, (err, result) => {
     if (err) return res.status(500).json({ error: err.message });
@@ -141,11 +141,11 @@ return {
         
 
       const sql = `
-          INSERT INTO reservations (event_name, event_city, event_date, user_name, phone_number)
-          VALUES (?, ?, ?, ?, ?)
+          INSERT INTO reservations (event_name, event_city, event_date, user_name, phone_number,email)
+          VALUES (?, ?, ?, ?, ?,?)
       `;
 
-      const values = [event_name, event_city, event_date, user_name, phone_number];
+      const values = [event_name, event_city, event_date, user_name, phone_number,email];
 
       db.query(sql, values, (err, result) => {
           if (err) {
@@ -156,6 +156,27 @@ return {
       });
   });
 
+app.post('/api/admin/login', (req, res) => {
+  const { username, password } = req.body;
+  console.log('Received:', username, password);
+
+  db.query(
+    'SELECT * FROM admin WHERE username = ? AND password = ?',
+    [username, password],
+    (err, rows) => {
+      if (err) {
+        console.error('Error during admin login:', err);
+        return res.status(500).json({ success: false, message: 'Server error' });
+      }
+
+      if (rows.length > 0) {
+        res.json({ success: true, message: 'Login successful' });
+      } else {
+        res.status(401).json({ success: false, message: 'Invalid credentials' });
+      }
+    }
+  );
+});
 
   app.get('/api/reservations', (req, res) => {
     const sql = `SELECT * FROM reservations ORDER BY id DESC`;

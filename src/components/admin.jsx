@@ -1,16 +1,19 @@
 import React, { useState } from 'react';
 import axios from 'axios';
 import './adminpanel.css';
+import * as XLSX from 'xlsx';
+import {useNavigate} from 'react-router-dom';
 
 const AdminPanel = () => {
   const [visibleSection, setVisibleSection] = useState(''); 
   const [bookingData, setBookingData] = useState([]);
   const [eventList, setEventList] = useState([]);
-
-         // const [visibleSection, setVisibleSection] = useState(''); // 'add', 'view', 'list', 'tickets'
-          const [tickets, setTickets] = useState([]);
-
-          const fetchTickets = async () => {
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [loginForm, setLoginForm] = useState({ username: '', password: '' });
+  const [loginError, setLoginError] = useState('');
+ const [tickets, setTickets] = useState([]);
+ const navigate=useNavigate();
+ const fetchTickets = async () => {
   try {
     const res = await fetch('http://localhost:5000/api/reservations');
     const data = await res.json();
@@ -20,6 +23,57 @@ const AdminPanel = () => {
     setTickets([]);
   }
 };
+  const handleLogout = () => {
+    setIsLoggedIn(false);
+    setVisibleSection('');
+    navigate('/');
+  };
+ const handleLogin = async (e) => {
+    e.preventDefault();
+    setLoginError('');
+    try {
+      const res = await fetch('http://localhost:5000/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(loginForm),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setIsLoggedIn(true);
+      } else {
+        setLoginError('Invalid username or password');
+      }
+    } catch (err) {
+      setLoginError('Server error. Please try again.');
+    }
+  };
+  if (!isLoggedIn) {
+  return (
+    <div className="login-wrapper">
+      <div className="login-box">
+        <h2>Admin Login</h2>
+        <form onSubmit={handleLogin}>
+          <input
+            type="text"
+            placeholder="Username"
+            value={loginForm.username}
+            onChange={e => setLoginForm({ ...loginForm, username: e.target.value })}
+            required
+          />
+          <input
+            type="password"
+            placeholder="Password"
+            value={loginForm.password}
+            onChange={e => setLoginForm({ ...loginForm, password: e.target.value })}
+            required
+          />
+          {loginError && <p className="login-error">{loginError}</p>}
+          <button type="submit" className="login-btn">Login</button>
+        </form>
+      </div>
+    </div>
+  );
+}
 
 const showTickets = async () => {
   await fetchTickets();
@@ -63,7 +117,42 @@ const showTickets = async () => {
     await fetchEvents();
     setVisibleSection('list');
   };
+const downloadTicketsExcel = () => {
+  const data = tickets.map(ticket => ({
+    ID: ticket.id,
+    EventName: ticket.event_name,
+    EventCity: ticket.event_city,
+    EventDate: ticket.event_date?.split('T')[0],
+    Name: ticket.user_name,
+    Phone: ticket.phone_number,
+    DateBooked: ticket.date_booked
+      ? ticket.date_booked.split('T')[0]
+      : '-'
+  }));
 
+  const worksheet = XLSX.utils.json_to_sheet(data);
+  const workbook = XLSX.utils.book_new();
+
+  XLSX.utils.book_append_sheet(
+    workbook,
+    worksheet,
+    'Booked Tickets'
+  );
+  const now = new Date();
+
+  const fileName = `Booked_Tickets_${  String(now.getDate()).padStart(2, '0')
+}-${
+  String(now.getMonth() + 1).padStart(2, '0')
+}-${
+  now.getFullYear()
+}_${
+  String(now.getHours()).padStart(2, '0')
+}-${
+  String(now.getMinutes()).padStart(2, '0')
+}.xlsx`;
+
+  XLSX.writeFile(workbook, fileName);
+};
   return (
     <div style={{ backgroundColor: '#5f637aff', minHeight: '100vh', padding: '20px' }}>
       <h1>Admin Panel</h1>
@@ -81,9 +170,26 @@ const showTickets = async () => {
       </button>
 
 
+
+
         <button onClick={showTickets} style={{ marginRight: '10px' }}>
             Tickets Booked
           </button>
+          {visibleSection === 'tickets' && (
+  <button
+    className="download-btn"
+    onClick={downloadTicketsExcel}
+  >
+    Download Excel
+  </button>
+)}
+
+<button onClick={handleLogout} className="logout-btn">
+          Logout
+        </button>
+
+
+
 
 
 {/* SECTION: TICKETS BOOKED */}
@@ -98,6 +204,7 @@ const showTickets = async () => {
           <th>Event Date</th>
           <th>Name</th>
           <th>Phone</th>
+          <th>Email</th>
           <th>Date Booked</th>
         </tr>
       </thead>
@@ -110,6 +217,7 @@ const showTickets = async () => {
             <td>{ticket.event_date?.split('T')[0]}</td>
             <td>{ticket.user_name}</td>
             <td>{ticket.phone_number}</td>
+            <td>{ticket.email}</td>
             <td>{ticket.date_booked ? ticket.date_booked.split('T')[0] : '-'}</td>
           </tr>
         ))}
@@ -208,6 +316,7 @@ const AddEventForm = ({ onSuccess }) => {
     city: '',
     ticketPrice: '',
     eventTime: '',
+    ticketing_url:'',
     poster: null,
   });
 
@@ -244,6 +353,7 @@ const AddEventForm = ({ onSuccess }) => {
       <input type="text" name="city" placeholder="City" onChange={handleChange} required /><br />
       <input type="number" name="ticketPrice" placeholder="Ticket Price" onChange={handleChange} required /><br />
       <input type="time" name="eventTime" onChange={handleChange} required /><br />
+      <input type="text" name="ticketing_url" placeholder="Ticketing URL" onChange={handleChange} required /><br />
       <input type="file" name="poster" accept="image/*" onChange={handleChange} required /><br />
       <button type="submit">Submit Event</button>
     </form>

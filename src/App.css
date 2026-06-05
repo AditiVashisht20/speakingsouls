@@ -1,42 +1,12 @@
+/* App container */
 .App {
   text-align: center;
-}
-
-.App-logo {
-  height: 40vmin;
-  pointer-events: none;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .App-logo {
-    animation: App-logo-spin infinite 20s linear;
-  }
-}
-
-.App-header {
-  background-color: #9dc15a;
+  font-family: Arial, sans-serif;
   min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  font-size: calc(10px + 2vmin);
-  color: white;
+  background-color: #a6c7c7ff;
 }
 
-.App-link {
-  color: #61dafb;
-}
-
-@keyframes App-logo-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
+/* About Section */
 .about-section {
   background-color: #f9f9f9;
   padding: 60px 20px;
@@ -44,18 +14,17 @@
 
 .about-container {
   display: flex;
-  flex-direction: row;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   max-width: 1100px;
   margin: 0 auto;
-  flex-wrap: wrap;
 }
 
-.about-text {
+.about-text, .about-image {
   flex: 1;
-  padding: 20px;
   min-width: 300px;
+  padding: 20px;
 }
 
 .about-text h2 {
@@ -68,106 +37,57 @@
   line-height: 1.6;
 }
 
-.about-image {
-  flex: 1;
-  padding: 20px;
-  min-width: 300px;
-}
-
 .about-image img {
   width: 100%;
   border-radius: 10px;
   object-fit: cover;
 }
 
-/* App.css */
-
-.App {
-  font-family: Arial, sans-serif;
-  text-align: center;
+/* Horizontal Scroll Container */
+.scroll-wrapper {
+  position: relative;
+  max-width: 1300px;
+  margin: 0 auto;
+  padding: 0;
 }
 
-/* About Section */
-.about-section {
-  padding: 40px 20px;
-  background-color: #f4f4f4;
-}
-
-.about-container {
+.event-tiles-container-scroller {
   display: flex;
-  justify-content: center;
-  align-items: center;
-  flex-wrap: wrap;
-}
-
-.about-text {
-  max-width: 500px;
-  margin: 20px;
-}
-
-.about-image img {
-  max-width: 300px;
-  border-radius: 10px;
-}
-
-/* Events Section */
-.event-tiles-container {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  margin-top: 20px;
-}
-
-.event-card {
-  width: 200px;
-  height: 250px;
-  margin: 10px;
-  border-radius: 10px;
-  overflow: hidden;
-  cursor: pointer;
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-}
-
-.event-card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
-}
-
-.event-card h3,
-.event-card p {
-  margin: 0;
-  padding: 5px;
-}
-
-/* For small devices */
-@media (max-width: 600px) {
-  .about-container {
-    flex-direction: column;
-  }
-  
-  .event-card {
-    width: 150px;
-    height: 200px;
-  }
-}
-.event-tiles-container {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
   gap: 20px;
-  margin-top: 20px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 20px 0;
+  scroll-behavior: smooth;
+  scroll-snap-type: x mandatory;
+  white-space: nowrap;
 }
 
+/* Scrollbar styling */
+.event-tiles-container-scroller::-webkit-scrollbar {
+  height: 8px;
+}
+
+.event-tiles-container-scroller::-webkit-scrollbar-thumb {
+  background: #888;
+  border-radius: 4px;
+}
+
+.event-tiles-container-scroller::-webkit-scrollbar-thumb:hover {
+  background: #555;
+}
+
+/* Event card */
 .event-card {
+  flex-shrink: 0;
   width: 250px;
-  height: 150px;
+  height: 200px;
   background-size: cover;
   background-position: center;
-  position: relative;
   border-radius: 10px;
+  position: relative;
+  cursor: pointer;
   overflow: hidden;
-  box-shadow: 0 4px 8px rgba(0,0,0,0.2);
-  transition: transform 0.2s;
+  transition: transform 0.3s ease;
 }
 
 .event-card:hover {
@@ -175,100 +95,132 @@
 }
 
 .overlay {
-  background: rgba(0, 0, 0, 0.5);
-  color: white;
-  padding: 10px;
   position: absolute;
   bottom: 0;
   width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  padding: 10px;
+  background: linear-gradient(to top, rgba(0,0,0,0.7), transparent);
+  color: white;
+  text-align: center;
+  border-radius: 0 0 10px 10px;
 }
 
-.overlay h3, .overlay p {
+.overlay h3 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.overlay p {
   margin: 5px 0;
 }
 
+/* Reserve button */
 .reserve-button {
-  background-color: white;
-  color: black;
-  border: none;
   padding: 8px 15px;
-  font-size: 14px;
+  margin-top: 10px;
+  border: none;
   border-radius: 5px;
+  font-weight: 600;
   cursor: pointer;
-  margin-top: 5px;
-  transition: background-color 0.3s, color 0.3s;
+  background-color: #ffcc00;
+  color: #333;
+  transition: background-color 0.3s ease;
 }
 
 .reserve-button:hover {
-  background-color: yellow;
-  color: black;
+  background-color: #ffb300;
 }
 
-/* Popup overlay: dark background covering the entire screen */
+/* Scroll arrows */
+.scroll-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(0,0,0,0.6);
+  color: white;
+  font-size: 24px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  transition: background 0.3s ease;
+}
+
+.scroll-arrow:hover {
+  background: rgba(0,0,0,0.9);
+}
+
+.scroll-arrow.left {
+  left: 0px;
+}
+
+.scroll-arrow.right {
+  right: 0px;
+}
+
+/* Popup overlay */
 .popup-overlay {
   position: fixed;
   top: 0;
   left: 0;
   width: 100%;
   height: 100%;
-  background: rgba(0, 0, 0, 0.5); /* semi-transparent black */
+  background: rgba(0,0,0,0.5);
   display: flex;
   justify-content: center;
   align-items: center;
-  z-index: 1000; /* ensure it's above other content */
+  z-index: 1000;
 }
 
-/* Popup content box */
+/* Popup content */
 .popup-content {
   background: white;
   padding: 20px;
   border-radius: 10px;
-  width: 90%;
   max-width: 400px;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  width: 90%;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.2);
   position: relative;
   text-align: center;
 }
 
-/* Close button at the top-right */
-.close-button {
+.popup-content .close-button {
   position: absolute;
   top: 10px;
   right: 10px;
+  font-size: 20px;
   background: transparent;
   border: none;
-  font-size: 20px;
   cursor: pointer;
 }
 
-/* Form inside the popup */
 .popup-content form {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  margin-top: 15px;
   align-items: center;
+  margin-top: 15px;
 }
 
-/* Inputs styling */
 .popup-content input {
+  width: 80%;
+  max-width: 250px;
   padding: 10px;
   border: 1px solid #ccc;
   border-radius: 10px;
-  width: 80%;
-  max-width: 250px;
-  box-sizing:  border-box;
+  box-sizing: border-box;
 }
 
-/* Reserve seat button styling */
 .popup-content button[type="submit"] {
   padding: 10px;
-  background-color: #fff;
-  border: 1px solid #ccc;
   border-radius: 5px;
+  border: 1px solid #ccc;
+  background-color: #fff;
   cursor: pointer;
   transition: background-color 0.3s ease;
 }
@@ -277,51 +229,27 @@
   background-color: yellow;
 }
 
-/* Styling for reserve buttons on event tiles */
-.reserve-button {
-  padding: 8px 15px;
-  border: 1px solid #ccc;
-  background-color: #fff;
-  border-radius: 5px;
-  cursor: pointer;
-  transition: background-color 0.3s ease;
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .about-container {
+    flex-direction: column;
+  }
+
+  .event-card {
+    width: 200px;
+    height: 180px;
+  }
 }
 
-.reserve-button:hover {
-  background-color: yellow;
+@media (max-width: 480px) {
+  .event-card {
+    width: 150px;
+    height: 150px;
+  }
+
+  .scroll-arrow {
+    width: 30px;
+    height: 30px;
+    font-size: 18px;
+  }
 }
-
-/* Event tiles container */
-.event-tiles-container {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 20px;
-  justify-content: center;
-}
-
-/* Individual event card styling */
-.event-card {
-  width: 250px;
-  height: 200px;
-  background-size: cover;
-  background-position: center;
-  border-radius: 10px;
-  overflow: hidden;
-  position: relative;
-}
-
-.event-card .overlay {
-  background: rgba(0, 0, 0, 0.5);
-  color: white;
-  position: absolute;
-  bottom: 0;
-  width: 100%;
-  padding: 10px;
-  text-align: center;
-}
-
-
-
-
-
-
