@@ -1,150 +1,205 @@
+/* ── Header ──────────────────────────────────── */
 .header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background-color: #acb328;
-  color: white;
-  padding: 15px 30px;
+  padding: 16px 40px;
+  background: linear-gradient(135deg, #1a1200 0%, #2b1f00 100%);
+  box-shadow: 0 2px 24px rgba(245, 197, 24, 0.2);
+  position: sticky;
+  top: 0;
+  z-index: 999;
 }
 
+/* Logo */
 .logo {
-  font-size: 24px;
-  font-weight: bold;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  background: linear-gradient(90deg, #f5c518, #ffaa00);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
 
-.nav-links a,
+/* Nav links */
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nav-links a {
+  margin-left: 16px;
+  color: rgba(255, 255, 255, 0.82);
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 500;
+  padding: 6px 4px;
+  position: relative;
+  transition: color 0.3s ease;
+}
+
+.nav-links a::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  height: 2px;
+  background: linear-gradient(90deg, #f5c518, #ffaa00);
+  border-radius: 2px;
+  transition: width 0.3s ease;
+}
+
+.nav-links a:hover {
+  color: #f5c518;
+}
+
+.nav-links a:hover::after {
+  width: 100%;
+}
+
+/* Contact Us button */
 .book-btn {
   margin-left: 20px;
-  color: white;
-  text-decoration: none;
-  background: none;
+  padding: 10px 22px;
+  background: linear-gradient(135deg, #f5c518, #ffaa00);
+  color: #1a1200;
+  font-weight: 700;
+  font-size: 14px;
   border: none;
+  border-radius: 50px;
   cursor: pointer;
-  font-size: 16px;
-}
-
-.book-btn {
-  background-color: #e74c3c;
-  padding: 8px 16px;
-  border-radius: 5px;
-  transition: background-color 0.3s;
+  box-shadow: 0 4px 16px rgba(245, 197, 24, 0.4);
+  transition: transform 0.2s ease, box-shadow 0.3s ease;
+  letter-spacing: 0.3px;
 }
 
 .book-btn:hover {
-  background-color: #c0392b;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 28px rgba(245, 197, 24, 0.65);
 }
 
-.popup-form {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(0,0,0,0.6);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 1000;
-}
-
-.form-box {
-  background: white;
-  padding: 2rem;
-  border-radius: 10px;
-  max-width: 500px;
-  width: 90%;
-}
-
-.form-box input,
-.form-box textarea {
-  width: 100%;
-  padding: 10px;
-  margin: 0.5rem 0;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-}
-
-.book-btn,
-.cancel-btn,
-.form-box button[type="submit"] {
-  
-  padding: 10px 20px;
-  border: none;
-  border-radius: 4px;
-  margin-top: 10px;
-  cursor: pointer;
-}
-
-.cancel-btn {
-  background-color: #e74c3c;
-  color: white;
-}
+/* ── Modal Overlay ───────────────────────────── */
 .modal {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(0,0,0,0.6);
+  inset: 0;
+  background: rgba(10, 8, 0, 0.78);
+  backdrop-filter: blur(6px);
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 1000;
+  animation: fadeIn 0.2s ease;
 }
 
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* ── Form Popup ──────────────────────────────── */
 .form-popup {
   background: #fff;
-  padding: 30px;
-  border-radius: 10px;
+  padding: 36px 32px;
+  border-radius: 18px;
   width: 100%;
-  max-width: 500px;
+  max-width: 480px;
   position: relative;
-  box-shadow: 0 0 10px rgba(0,0,0,0.3);
-  max-height: 90vh;
-  overflow-y: auto;
+  box-shadow: 0 24px 60px rgba(245, 197, 24, 0.2);
+  animation: slideUp 0.3s ease;
+}
+
+@keyframes slideUp {
+  from { transform: translateY(30px); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+
+.form-popup h2 {
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 20px;
+  background: linear-gradient(135deg, #c98a00, #f5c518);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
 
 .close-btn {
   position: absolute;
-  top: 10px;
+  top: 14px;
   right: 20px;
   font-size: 22px;
-  font-weight: bold;
-  color: #444;
+  font-weight: 700;
+  color: #888;
   cursor: pointer;
+  line-height: 1;
+  transition: color 0.2s;
 }
 
+.close-btn:hover {
+  color: #c98a00;
+}
+
+/* Form inputs */
 form input,
 form textarea {
   width: 100%;
-  margin-bottom: 15px;
-  padding: 12px;
+  margin-bottom: 14px;
+  padding: 12px 16px;
   font-size: 14px;
-  border: 1px solid #ccc;
-  border-radius: 6px;
+  font-family: 'Inter', Arial, sans-serif;
+  border: 1.5px solid #f0dfa0;
+  border-radius: 10px;
+  background: #fffdf0;
+  color: #1a1200;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  outline: none;
+}
+
+form input:focus,
+form textarea:focus {
+  border-color: #f5c518;
+  box-shadow: 0 0 0 3px rgba(245, 197, 24, 0.18);
 }
 
 form textarea {
   resize: vertical;
-  min-height: 80px;
+  min-height: 90px;
 }
 
+/* Form buttons */
 form button {
-  width: 90%;
-  padding: 10px 20px;
-  font-size: 16px;
-  background-color: #ecc85b; /* yellow */
-  color: #000;
+  padding: 11px 28px;
+  font-size: 15px;
+  font-weight: 600;
+  font-family: 'Inter', Arial, sans-serif;
   border: none;
-  border-radius: 6px;
+  border-radius: 50px;
   cursor: pointer;
-  font-weight: bold;
-  transition: background-color 0.3s ease;
-    width: auto; /* make it only as wide as content */
-  margin: 0 auto; /* center the button horizontally */
-  display: block; 
+  transition: transform 0.2s, box-shadow 0.3s;
 }
 
-form button:hover {
-  background-color: #e0a800; /* darker yellow on hover */
+form button[type="submit"] {
+  background: linear-gradient(135deg, #f5c518, #ffaa00);
+  color: #1a1200;
+  box-shadow: 0 4px 16px rgba(245, 197, 24, 0.35);
+}
+
+form button[type="submit"]:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 22px rgba(245, 197, 24, 0.55);
+}
+
+.cancel-btn {
+  background: #fdf8e0 !important;
+  color: #8a6000 !important;
+  border: 1.5px solid #f0dfa0 !important;
+  box-shadow: none !important;
+}
+
+.cancel-btn:hover {
+  background: #faedb0 !important;
+  transform: translateY(-1px) !important;
 }

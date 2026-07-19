@@ -7,6 +7,9 @@ const app = express();
 const port = 5000;
 const multer = require('multer');
 const path = require('path');
+const nodemailer = require("nodemailer");
+require("dotenv").config();
+const { sendBookingConfirmation } = require("./mailer");
 
 // Set storage engine
 const storage = multer.diskStorage({
@@ -19,6 +22,9 @@ const storage = multer.diskStorage({
 });
 
 const upload = multer({ storage });
+
+//node -e "require('dotenv').config(); const { sendBookingConfirmation } = require('./mailer'); sendBookingConfirmation({ to: 'aditivashisht20211@gmail.com', user_name: 'Aditi', event_name: 'Music day', event_date: '2026-07-20', event_city: 'Mumbai', phone_number: '09988855250' }).then(console.log).catch(console.error);"
+
 
 // Middleware
 app.use(cors());
@@ -44,7 +50,7 @@ db.connect((err) => {
 
 // Submit Booking Route
 app.post('/submit', (req, res) => {
-  const { name, email, contact, event_name, event_date, event_city, message } = req.body;
+  const { name, email, contact, message } = req.body;
 
   const query = `
     INSERT INTO bookings (name, email, contact, message)
@@ -89,7 +95,7 @@ app.post('/api/events', upload.single('poster'), (req, res) => {
   const sql = `INSERT INTO events (event_name, event_date, venue, city, ticket_price, event_time, poster,ticketing_url) 
                VALUES (?, ?, ?, ?, ?, ?, ?,?)`;
 
-  const values = [eventName, eventDate, venue, city, ticketPrice, eventTime, posterPath,ticketing_url];
+  const values = [eventName, eventDate, venue, city, ticketPrice, eventTime, posterPath, ticketing_url];
 
   db.query(sql, values, (err, result) => {
     if (err) return res.status(500).json({ error: err.message });
@@ -104,57 +110,70 @@ app.get('/api/events', (req, res) => {
       return res.status(500).json({ error: 'Database error' });
     }
     // console.log("Raw DB Results:", results)
-//     res.json(results);
-//   });
-// });
+    //     res.json(results);
+    //   });
+    // });
 
-const events = results.map(event => {
-  let filename=event.poster;
-  if(filename.startsWith("uploads/"))
-  {
-    filename=filename.replace("/uploads/", "");
-  }
-   else if (filename.startsWith("/uploads/")) {
+    const events = results.map(event => {
+      let filename = event.poster;
+      if (filename.startsWith("uploads/")) {
+        filename = filename.replace("/uploads/", "");
+      }
+      else if (filename.startsWith("/uploads/")) {
         filename = filename.replace("/uploads/", "");
       }
 
 
-    // console.log("After fix poster:", filename); 
-return {
+      // console.log("After fix poster:", filename); 
+      return {
 
-      ...event,
-      poster: `http://localhost:${port}/uploads/${filename}`
-    };
-  });
+        ...event,
+        poster: `http://localhost:${port}/uploads/${filename}`
+      };
+    });
 
-// console.log("Final Events Sent:", events);
+    // console.log("Final Events Sent:", events);
     res.json(events);
+  });
 });
-});
 
 
-  app.post('/api/reservations', (req, res) => {
-    console.log('Reservation route hit');
+app.post('/api/reservations', (req, res) => {
+  console.log('Reservation route hit');
+  console.log('Request body:', req.body);
 
-    console.log('Request body:', req.body);
-      const { event_name, event_city, event_date, user_name, phone_number } = req.body;
-        
+  const { event_name, event_city, event_date, user_name, phone_number, email } = req.body;
 
-      const sql = `
-          INSERT INTO reservations (event_name, event_city, event_date, user_name, phone_number,email)
-          VALUES (?, ?, ?, ?, ?,?)
+  const sql = `
+          INSERT INTO reservations (event_name, event_city, event_date, user_name, phone_number, email)
+          VALUES (?, ?, ?, ?, ?, ?)
       `;
 
-      const values = [event_name, event_city, event_date, user_name, phone_number,email];
+  const values = [event_name, event_city, event_date, user_name, phone_number, email];
 
-      db.query(sql, values, (err, result) => {
-          if (err) {
-              console.error('Error saving reservation:', err);
-              return res.status(500).json({ error: 'Database error' });
-          }
-          res.status(200).json({ message: 'Reservation saved successfully' });
+  db.query(sql, values, async (err, result) => {
+    if (err) {
+      console.error('Error saving reservation:', err);
+      return res.status(500).json({ error: 'Database error' });
+    }
+
+    // Send confirmation email in the background
+    if (email) {
+      sendBookingConfirmation({
+        to: email,
+        user_name,
+        event_name,
+        event_date,
+        event_city,
+        phone_number,
+      }).catch(mailErr => {
+        console.error("Async email dispatch failed:", mailErr);
       });
+    }
+
+    res.status(200).json({ message: 'Reservation saved successfully' });
   });
+});
 
 app.post('/api/admin/login', (req, res) => {
   const { username, password } = req.body;
@@ -178,15 +197,15 @@ app.post('/api/admin/login', (req, res) => {
   );
 });
 
-  app.get('/api/reservations', (req, res) => {
-    const sql = `SELECT * FROM reservations ORDER BY id DESC`;
+app.get('/api/reservations', (req, res) => {
+  const sql = `SELECT * FROM reservations ORDER BY id DESC`;
 
-    db.query(sql, (err, results) => {
-        if (err) {
-            console.error('Error fetching reservations:', err);
-            return res.status(500).json({ error: 'Database error' });
-        }
-        console.log('Fetched reservations from front end', results);  
-        res.json(results);
-    });
+  db.query(sql, (err, results) => {
+    if (err) {
+      console.error('Error fetching reservations:', err);
+      return res.status(500).json({ error: 'Database error' });
+    }
+    console.log('Fetched reservations from front end', results);
+    res.json(results);
+  });
 });
