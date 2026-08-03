@@ -138,6 +138,43 @@ app.get('/api/events', (req, res) => {
 });
 
 
+// Delete event
+app.delete('/api/events/:id', (req, res) => {
+  const { id } = req.params;
+  const sql = 'DELETE FROM events WHERE id = ?';
+  db.query(sql, [id], (err, result) => {
+    if (err) return res.status(500).json({ error: err.message });
+    res.status(200).json({ message: 'Event deleted successfully' });
+  });
+});
+
+// Update event
+app.put('/api/events/:id', upload.single('poster'), (req, res) => {
+  const { id } = req.params;
+  const { eventName, eventDate, venue, city, ticketPrice, eventTime, ticketing_url } = req.body;
+  
+  let sql;
+  let values;
+  
+  if (req.file) {
+    const posterPath = req.file.filename;
+    sql = `UPDATE events 
+           SET event_name = ?, event_date = ?, venue = ?, city = ?, ticket_price = ?, event_time = ?, poster = ?, ticketing_url = ? 
+           WHERE id = ?`;
+    values = [eventName, eventDate, venue, city, ticketPrice, eventTime, posterPath, ticketing_url, id];
+  } else {
+    sql = `UPDATE events 
+           SET event_name = ?, event_date = ?, venue = ?, city = ?, ticket_price = ?, event_time = ?, ticketing_url = ? 
+           WHERE id = ?`;
+    values = [eventName, eventDate, venue, city, ticketPrice, eventTime, ticketing_url, id];
+  }
+  
+  db.query(sql, values, (err, result) => {
+    if (err) return res.status(500).json({ error: err.message });
+    res.status(200).json({ message: 'Event updated successfully' });
+  });
+});
+
 app.post('/api/reservations', (req, res) => {
   console.log('Reservation route hit');
   console.log('Request body:', req.body);

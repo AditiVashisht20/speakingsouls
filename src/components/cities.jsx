@@ -1,7 +1,9 @@
 import { useState, useEffect, useRef } from "react";
 import "./cities.css";
 
-const photos = [
+import defaultPhotos from "./photos.json";
+
+const staticPhotos = [
     { src: "/images/about.jpg", caption: "Our Events" },
     { src: "/images/noble rain.webp", caption: "Noble Rain" },
     { src: "/images/background image.jpg", caption: "Live Experiences" },
@@ -13,16 +15,19 @@ const photos = [
     { src: "/images/mcd.png", caption: "McD Collab" },
 ];
 
+const photos = defaultPhotos && defaultPhotos.length > 0 ? defaultPhotos : staticPhotos;
+
 function Cities() {
     const [current, setCurrent] = useState(0);
     const [isTransitioning, setIsTransitioning] = useState(false);
     const autoPlayRef = useRef(null);
+    const thumbsRef = useRef(null);
 
     const goTo = (index) => {
         if (isTransitioning) return;
         setIsTransitioning(true);
         setCurrent((index + photos.length) % photos.length);
-        setTimeout(() => setIsTransitioning(false), 500);
+        setTimeout(() => setIsTransitioning(false), 200);
     };
 
     const prev = () => goTo(current - 1);
@@ -33,6 +38,19 @@ function Cities() {
             goTo(current + 1);
         }, 3500);
         return () => clearInterval(autoPlayRef.current);
+    }, [current]);
+
+    useEffect(() => {
+        if (thumbsRef.current) {
+            const activeThumb = thumbsRef.current.querySelector(".active-thumb");
+            if (activeThumb) {
+                activeThumb.scrollIntoView({
+                    behavior: "smooth",
+                    block: "nearest",
+                    inline: "center"
+                });
+            }
+        }
     }, [current]);
 
     return (
@@ -50,7 +68,6 @@ function Cities() {
                         alt={photos[current].caption}
                         className={`carousel-img ${isTransitioning ? "fade" : ""}`}
                     />
-                    <div className="carousel-caption">{photos[current].caption}</div>
 
                     {/* Arrows */}
                     <button className="carousel-btn prev" onClick={prev}>&#8249;</button>
@@ -58,18 +75,20 @@ function Cities() {
                 </div>
 
                 {/* Dot indicators */}
-                <div className="carousel-dots">
-                    {photos.map((_, i) => (
-                        <span
-                            key={i}
-                            className={`dot ${i === current ? "active" : ""}`}
-                            onClick={() => goTo(i)}
-                        />
-                    ))}
-                </div>
+                {photos.length <= 15 && (
+                    <div className="carousel-dots">
+                        {photos.map((_, i) => (
+                            <span
+                                key={i}
+                                className={`dot ${i === current ? "active" : ""}`}
+                                onClick={() => goTo(i)}
+                            />
+                        ))}
+                    </div>
+                )}
 
                 {/* Thumbnail strip */}
-                <div className="carousel-thumbs">
+                <div className="carousel-thumbs" ref={thumbsRef}>
                     {photos.map((photo, i) => (
                         <div
                             key={i}

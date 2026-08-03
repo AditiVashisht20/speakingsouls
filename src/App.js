@@ -194,7 +194,7 @@ function HomePage() {
 
 
       <section id="brands">
-        <h2>Brands We Work With</h2>
+        <h2>Trusted Venue Partners</h2>
         <BrandScroller />
       </section>
     </div>);
