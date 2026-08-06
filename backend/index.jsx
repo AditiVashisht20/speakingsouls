@@ -88,14 +88,17 @@ app.listen(port, () => {
   console.log(`🚀 Server running at http://localhost:${port}`);
 });
 
-app.post('/api/events', upload.single('poster'), (req, res) => {
-  const { eventName, eventDate, venue, city, ticketPrice, eventTime, ticketing_url } = req.body;
-  const posterPath = req.file.filename;
+app.post('/api/events', upload.fields([{ name: 'poster', maxCount: 1 }, { name: 'qrCode', maxCount: 1 }]), (req, res) => {
+  const { eventName, eventDate, venue, city, ticketPrice, eventTime, ticketing_url, performerTicketPrice, audienceTicketPrice } = req.body;
+  const posterFile = req.files['poster'] ? req.files['poster'][0] : null;
+  const qrCodeFile = req.files['qrCode'] ? req.files['qrCode'][0] : null;
+  const posterPath = posterFile ? posterFile.filename : null;
+  const qrCodePath = qrCodeFile ? qrCodeFile.filename : null;
 
-  const sql = `INSERT INTO events (event_name, event_date, venue, city, ticket_price, event_time, poster,ticketing_url) 
-               VALUES (?, ?, ?, ?, ?, ?, ?,?)`;
+  const sql = `INSERT INTO events (event_name, event_date, venue, city, ticket_price, event_time, poster, ticketing_url, performer_price, audience_price, qr_code) 
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
 
-  const values = [eventName, eventDate, venue, city, ticketPrice, eventTime, posterPath, ticketing_url];
+  const values = [eventName, eventDate, venue, city, ticketPrice, eventTime, posterPath, ticketing_url, performerTicketPrice || null, audienceTicketPrice || null, qrCodePath || null];
 
   db.query(sql, values, (err, result) => {
     if (err) return res.status(500).json({ error: err.message });
@@ -149,44 +152,46 @@ app.delete('/api/events/:id', (req, res) => {
 });
 
 // Update event
-app.put('/api/events/:id', upload.single('poster'), (req, res) => {
+app.put('/api/events/:id', upload.fields([{ name: 'poster', maxCount: 1 }, { name: 'qrCode', maxCount: 1 }]), (req, res) => {
   const { id } = req.params;
-  const { eventName, eventDate, venue, city, ticketPrice, eventTime, ticketing_url } = req.body;
-  
+  const { eventName, eventDate, venue, city, ticketPrice, eventTime, ticketing_url, performerTicketPrice, audienceTicketPrice } = req.body;
+
   let sql;
   let values;
-  
-  if (req.file) {
-    const posterPath = req.file.filename;
+
+  if (req.files && req.files['poster']) {
+    const posterPath = req.files['poster'][0].filename;
     sql = `UPDATE events 
-           SET event_name = ?, event_date = ?, venue = ?, city = ?, ticket_price = ?, event_time = ?, poster = ?, ticketing_url = ? 
+           SET event_name = ?, event_date = ?, venue = ?, city = ?, ticket_price = ?, event_time = ?, poster = ?, ticketing_url = ?, performer_price = ?, audience_price = ?, qr_code = ? 
            WHERE id = ?`;
-    values = [eventName, eventDate, venue, city, ticketPrice, eventTime, posterPath, ticketing_url, id];
+    const qrCodePath = req.files['qrCode'] && req.files['qrCode'][0] ? req.files['qrCode'][0].filename : null;
+    values = [eventName, eventDate, venue, city, ticketPrice, eventTime, posterPath, ticketing_url, performerTicketPrice || null, audienceTicketPrice || null, qrCodePath, id];
   } else {
     sql = `UPDATE events 
-           SET event_name = ?, event_date = ?, venue = ?, city = ?, ticket_price = ?, event_time = ?, ticketing_url = ? 
+           SET event_name = ?, event_date = ?, venue = ?, city = ?, ticket_price = ?, event_time = ?, ticketing_url = ?, performer_price = ?, audience_price = ?, qr_code = ? 
            WHERE id = ?`;
-    values = [eventName, eventDate, venue, city, ticketPrice, eventTime, ticketing_url, id];
+    values = [eventName, eventDate, venue, city, ticketPrice, eventTime, ticketing_url, performerTicketPrice || null, audienceTicketPrice || null, null, id];
   }
   
   db.query(sql, values, (err, result) => {
-    if (err) return res.status(500).json({ error: err.message });
-    res.status(200).json({ message: 'Event updated successfully' });
-  });
+  if (err) return res.status(500).json({ error: err.message });
+  res.status(200).json({ message: 'Event updated successfully' });
+});
 });
 
-app.post('/api/reservations', (req, res) => {
+app.post('/api/reservations', upload.single('payment_screenshot'), (req, res) => {
   console.log('Reservation route hit');
   console.log('Request body:', req.body);
 
   const { event_name, event_city, event_date, user_name, phone_number, email } = req.body;
+  const paymentScreenshotFile = req.file ? req.file.filename : null;
 
   const sql = `
-          INSERT INTO reservations (event_name, event_city, event_date, user_name, phone_number, email)
-          VALUES (?, ?, ?, ?, ?, ?)
+          INSERT INTO reservations (event_name, event_city, event_date, user_name, phone_number, email, payment_screenshot)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
       `;
 
-  const values = [event_name, event_city, event_date, user_name, phone_number, email];
+  const values = [event_name, event_city, event_date, user_name, phone_number, email, paymentScreenshotFile];
 
   db.query(sql, values, async (err, result) => {
     if (err) {
@@ -194,21 +199,35 @@ app.post('/api/reservations', (req, res) => {
       return res.status(500).json({ error: 'Database error' });
     }
 
-    // Send confirmation email in the background
-    if (email) {
-      sendBookingConfirmation({
-        to: email,
-        user_name,
-        event_name,
-        event_date,
-        event_city,
-        phone_number,
-      }).catch(mailErr => {
-        console.error("Async email dispatch failed:", mailErr);
-      });
-    }
+    // Conditional validation: if the related event has a QR code, require payment screenshot
+    db.query('SELECT qr_code FROM events WHERE event_name = ?', [event_name], (qrErr, qrResults) => {
+      if (qrErr) {
+        console.error('Error fetching event QR code:', qrErr);
+        return res.status(500).json({ error: 'Database error' });
+      }
+      const hasQr = qrResults.length && qrResults[0].qr_code;
+      if (hasQr && !paymentScreenshotFile) {
+        return res.status(400).json({ error: 'Payment screenshot required for events with QR code.' });
+      }
 
-    res.status(200).json({ message: 'Reservation saved successfully' });
+      // Send confirmation email in the background
+      if (email) {
+        sendBookingConfirmation({
+          to: email,
+          user_name,
+          event_name,
+          event_date,
+          event_city,
+          phone_number,
+        }).catch(mailErr => {
+          console.error('Async email dispatch failed:', mailErr);
+        });
+      }
+
+      res.status(200).json({ message: 'Reservation saved successfully' });
+    });
+
+
   });
 });
 

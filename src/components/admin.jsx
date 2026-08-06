@@ -145,8 +145,10 @@ const showTickets = async () => {
       venue: event.venue,
       city: event.city,
       ticketPrice: event.ticket_price,
-      eventTime: event.event_time,
-      ticketing_url: event.ticketing_url
+      performerTicketPrice: event.performer_price || '',
+      audienceTicketPrice: event.audience_price || '',
+      ticketing_url: event.ticketing_url || '',
+      eventTime: event.event_time
     });
     setVisibleSection('add');
   };
@@ -627,8 +629,11 @@ const AddEventForm = ({ prefillData, onSuccess }) => {
     venue: prefillData?.venue || '',
     city: prefillData?.city || '',
     ticketPrice: prefillData?.ticketPrice || '',
-    eventTime: prefillData?.eventTime || '',
+    performerTicketPrice: prefillData?.performerTicketPrice || '',
+    audienceTicketPrice: prefillData?.audienceTicketPrice || '',
+    qrCode: null,
     ticketing_url: prefillData?.ticketing_url || '',
+    eventTime: prefillData?.eventTime || '',
     poster: null,
   });
 
@@ -643,9 +648,11 @@ const AddEventForm = ({ prefillData, onSuccess }) => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     const data = new FormData();
-    Object.entries(formData).forEach(([key, value]) => {
-      data.append(key, value);
-    });
+      Object.entries(formData).forEach(([key, value]) => {
+        if (value !== null) {
+          data.append(key, value);
+        }
+      });
 
     try {
       await axios.post('http://localhost:5000/api/events', data);
@@ -675,17 +682,29 @@ const AddEventForm = ({ prefillData, onSuccess }) => {
         <label>City</label>
         <input type="text" name="city" value={formData.city} placeholder="Enter City" onChange={handleChange} required />
       </div>
-      <div className="form-group">
-        <label>Ticket Price (INR)</label>
-        <input type="number" name="ticketPrice" value={formData.ticketPrice} placeholder="Enter Price" onChange={handleChange} required />
-      </div>
+        <div className="form-group">
+          <label>Ticket Price (INR)</label>
+          <input type="number" name="ticketPrice" value={formData.ticketPrice} placeholder="Enter Price" onChange={handleChange} required />
+        </div>
+        <div className="form-group">
+          <label>Performer Ticket Price (INR)</label>
+          <input type="number" name="performerTicketPrice" value={formData.performerTicketPrice} placeholder="Enter Performer Price" onChange={handleChange} />
+        </div>
+        <div className="form-group">
+          <label>Audience Ticket Price (INR)</label>
+          <input type="number" name="audienceTicketPrice" value={formData.audienceTicketPrice} placeholder="Enter Audience Price" onChange={handleChange} />
+        </div>
+        <div className="form-group">
+          <label>QR Code Image (optional)</label>
+          <input type="file" name="qrCode" accept="image/*" onChange={handleChange} />
+        </div>
+        <div className="form-group full-width">
+          <label>Ticketing URL (optional)</label>
+          <input type="text" name="ticketing_url" value={formData.ticketing_url} placeholder="Enter external ticketing URL" onChange={handleChange} />
+        </div>
       <div className="form-group">
         <label>Event Time</label>
         <input type="time" name="eventTime" value={formData.eventTime} onChange={handleChange} required />
-      </div>
-      <div className="form-group full-width">
-        <label>Ticketing URL</label>
-        <input type="text" name="ticketing_url" value={formData.ticketing_url} placeholder="Enter BookMyShow/Third-party URL" onChange={handleChange} required />
       </div>
       <div className="form-group full-width">
         <label>Upload Poster Image</label>
@@ -704,6 +723,9 @@ const EditEventForm = ({ event, onSuccess }) => {
     venue: event.venue,
     city: event.city,
     ticketPrice: event.ticket_price,
+    performerTicketPrice: event.performer_price || '',
+    audienceTicketPrice: event.audience_price || '',
+    qrCode: null,
     eventTime: event.event_time,
     ticketing_url: event.ticketing_url || '',
     poster: null,
@@ -754,18 +776,9 @@ const EditEventForm = ({ event, onSuccess }) => {
         <label>City</label>
         <input type="text" name="city" value={formData.city} onChange={handleChange} required />
       </div>
-      <div className="form-group">
-        <label>Ticket Price (INR)</label>
-        <input type="number" name="ticketPrice" value={formData.ticketPrice} onChange={handleChange} required />
-      </div>
-      <div className="form-group">
-        <label>Event Time</label>
-        <input type="time" name="eventTime" value={formData.eventTime} onChange={handleChange} required />
-      </div>
-      <div className="form-group full-width">
-        <label>Ticketing URL</label>
-        <input type="text" name="ticketing_url" value={formData.ticketing_url} onChange={handleChange} required />
-      </div>
+        <div className="form-group">
+          <input type="text" name="ticketing_url" value={formData.ticketing_url} onChange={handleChange} />
+        </div>
       <div className="form-group full-width">
         <label>Upload New Poster Image (Optional)</label>
         <input type="file" name="poster" accept="image/*" onChange={handleChange} />
