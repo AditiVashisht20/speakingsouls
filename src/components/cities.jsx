@@ -28,7 +28,7 @@ function Cities() {
         setIsTransitioning(true);
         setCurrent((index + photos.length) % photos.length);
         setTimeout(() => setIsTransitioning(false), 200);
-    }, [isTransitioning, photos.length]);
+    }, [isTransitioning]);
 
     const prev = () => goTo(current - 1);
     const next = () => goTo(current + 1);
