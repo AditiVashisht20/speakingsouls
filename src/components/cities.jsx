@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import "./cities.css";
 
 import defaultPhotos from "./photos.json";
@@ -23,12 +23,12 @@ function Cities() {
     const autoPlayRef = useRef(null);
     const thumbsRef = useRef(null);
 
-    const goTo = (index) => {
+    const goTo = useCallback((index) => {
         if (isTransitioning) return;
         setIsTransitioning(true);
         setCurrent((index + photos.length) % photos.length);
         setTimeout(() => setIsTransitioning(false), 200);
-    };
+    }, [isTransitioning, photos.length]);
 
     const prev = () => goTo(current - 1);
     const next = () => goTo(current + 1);
@@ -38,7 +38,7 @@ function Cities() {
             goTo(current + 1);
         }, 3500);
         return () => clearInterval(autoPlayRef.current);
-    }, [current]);
+    }, [current, goTo]);
 
     useEffect(() => {
         if (thumbsRef.current) {

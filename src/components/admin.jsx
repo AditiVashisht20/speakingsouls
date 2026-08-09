@@ -2,22 +2,22 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import './adminpanel.css';
 import * as XLSX from 'xlsx';
-import {useNavigate} from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { FaCalendarPlus, FaEnvelope, FaList, FaTicketAlt, FaSignOutAlt, FaChartBar, FaFileExcel, FaUserShield, FaArrowLeft, FaEdit, FaCopy, FaTrashAlt } from 'react-icons/fa';
 
 const AdminPanel = () => {
-  const [visibleSection, setVisibleSection] = useState(''); 
+  const [visibleSection, setVisibleSection] = useState('');
   const [bookingData, setBookingData] = useState([]);
   const [eventList, setEventList] = useState([]);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [loginForm, setLoginForm] = useState({ username: '', password: '' });
   const [loginError, setLoginError] = useState('');
- const [tickets, setTickets] = useState([]);
- const [selectedEventForTickets, setSelectedEventForTickets] = useState(null);
+  const [tickets, setTickets] = useState([]);
+  const [selectedEventForTickets, setSelectedEventForTickets] = useState(null);
   const [editingEvent, setEditingEvent] = useState(null);
   const [prefillData, setPrefillData] = useState(null);
-  const [ticketSearchQuery, setTicketSearchQuery] = useState('');
-  const navigate=useNavigate();
+  // const [ticketSearchQuery, setTicketSearchQuery] = useState('');
+  const navigate = useNavigate();
   useEffect(() => {
     if (isLoggedIn) {
       fetchEvents();
@@ -27,22 +27,22 @@ const AdminPanel = () => {
     }
   }, [isLoggedIn]);
 
- async function fetchTickets() {
-  try {
-    const res = await fetch('http://localhost:5000/api/reservations');
-    const data = await res.json();
-    setTickets(data);
-  } catch (error) {
-    console.error('Error fetching tickets:', error);
-    setTickets([]);
-  }
-};
+  async function fetchTickets() {
+    try {
+      const res = await fetch('http://localhost:5000/api/reservations');
+      const data = await res.json();
+      setTickets(data);
+    } catch (error) {
+      console.error('Error fetching tickets:', error);
+      setTickets([]);
+    }
+  };
   const handleLogout = () => {
     setIsLoggedIn(false);
     setVisibleSection('');
     navigate('/');
   };
- const handleLogin = async (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
     setLoginError('');
     try {
@@ -62,38 +62,38 @@ const AdminPanel = () => {
     }
   };
   if (!isLoggedIn) {
-  return (
-    <div className="login-wrapper">
-      <div className="login-box">
-        <h2>Admin Login</h2>
-        <form onSubmit={handleLogin}>
-          <input
-            type="text"
-            placeholder="Username"
-            value={loginForm.username}
-            onChange={e => setLoginForm({ ...loginForm, username: e.target.value })}
-            required
-          />
-          <input
-            type="password"
-            placeholder="Password"
-            value={loginForm.password}
-            onChange={e => setLoginForm({ ...loginForm, password: e.target.value })}
-            required
-          />
-          {loginError && <p className="login-error">{loginError}</p>}
-          <button type="submit" className="login-btn">Login</button>
-        </form>
+    return (
+      <div className="login-wrapper">
+        <div className="login-box">
+          <h2>Admin Login</h2>
+          <form onSubmit={handleLogin}>
+            <input
+              type="text"
+              placeholder="Username"
+              value={loginForm.username}
+              onChange={e => setLoginForm({ ...loginForm, username: e.target.value })}
+              required
+            />
+            <input
+              type="password"
+              placeholder="Password"
+              value={loginForm.password}
+              onChange={e => setLoginForm({ ...loginForm, password: e.target.value })}
+              required
+            />
+            {loginError && <p className="login-error">{loginError}</p>}
+            <button type="submit" className="login-btn">Login</button>
+          </form>
+        </div>
       </div>
-    </div>
-  );
-}
+    );
+  }
 
-const showTickets = async () => {
-  await fetchTickets();
-  setSelectedEventForTickets(null);
-  setVisibleSection('tickets');
-};
+  const showTickets = async () => {
+    await fetchTickets();
+    setSelectedEventForTickets(null);
+    setVisibleSection('tickets');
+  };
 
   // FETCH BOOKINGS
   async function fetchBookingData() {
@@ -165,43 +165,39 @@ const showTickets = async () => {
       }
     }
   };
-const downloadTicketsExcel = (customTickets) => {
-  const ticketsToUse = customTickets || tickets;
-  const data = ticketsToUse.map(ticket => ({
-    ID: ticket.id,
-    EventName: ticket.event_name,
-    EventCity: ticket.event_city,
-    EventDate: ticket.event_date?.split('T')[0],
-    Name: ticket.user_name,
-    Phone: ticket.phone_number,
-    DateBooked: ticket.date_booked
-      ? ticket.date_booked.split('T')[0]
-      : '-'
-  }));
+  const downloadTicketsExcel = (customTickets) => {
+    const ticketsToUse = customTickets || tickets;
+    const data = ticketsToUse.map(ticket => ({
+      ID: ticket.id,
+      EventName: ticket.event_name,
+      EventCity: ticket.event_city,
+      EventDate: ticket.event_date?.split('T')[0],
+      Name: ticket.user_name,
+      Phone: ticket.phone_number,
+      DateBooked: ticket.date_booked
+        ? ticket.date_booked.split('T')[0]
+        : '-'
+    }));
 
-  const worksheet = XLSX.utils.json_to_sheet(data);
-  const workbook = XLSX.utils.book_new();
+    const worksheet = XLSX.utils.json_to_sheet(data);
+    const workbook = XLSX.utils.book_new();
 
-  XLSX.utils.book_append_sheet(
-    workbook,
-    worksheet,
-    'Booked Tickets'
-  );
-  const now = new Date();
+    XLSX.utils.book_append_sheet(
+      workbook,
+      worksheet,
+      'Booked Tickets'
+    );
+    const now = new Date();
 
-  const fileName = `Booked_Tickets_${  String(now.getDate()).padStart(2, '0')
-}-${
-  String(now.getMonth() + 1).padStart(2, '0')
-}-${
-  now.getFullYear()
-}_${
-  String(now.getHours()).padStart(2, '0')
-}-${
-  String(now.getMinutes()).padStart(2, '0')
-}.xlsx`;
+    const fileName = `Booked_Tickets_${String(now.getDate()).padStart(2, '0')
+      }-${String(now.getMonth() + 1).padStart(2, '0')
+      }-${now.getFullYear()
+      }_${String(now.getHours()).padStart(2, '0')
+      }-${String(now.getMinutes()).padStart(2, '0')
+      }.xlsx`;
 
-  XLSX.writeFile(workbook, fileName);
-};
+    XLSX.writeFile(workbook, fileName);
+  };
   const todayDate = new Date();
   todayDate.setHours(0, 0, 0, 0);
   const liveEventsCount = eventList.filter(event => {
@@ -218,11 +214,11 @@ const downloadTicketsExcel = (customTickets) => {
           <FaUserShield className="sidebar-brand-icon" />
           <span>Speaking Souls</span>
         </div>
-        
+
         <ul className="sidebar-menu">
           <li className="sidebar-menu-label">Core</li>
           <li className="sidebar-item">
-            <div 
+            <div
               className={`sidebar-link ${visibleSection === 'dashboard' ? 'active' : ''}`}
               onClick={() => setVisibleSection('dashboard')}
             >
@@ -232,9 +228,9 @@ const downloadTicketsExcel = (customTickets) => {
           </li>
 
           <li className="sidebar-menu-label">Management</li>
-          
+
           <li className="sidebar-item">
-            <div 
+            <div
               className={`sidebar-link ${visibleSection === 'add' ? 'active' : ''}`}
               onClick={showAddEvent}
             >
@@ -244,7 +240,7 @@ const downloadTicketsExcel = (customTickets) => {
           </li>
 
           <li className="sidebar-item">
-            <div 
+            <div
               className={`sidebar-link ${visibleSection === 'list' ? 'active' : ''}`}
               onClick={showEventList}
             >
@@ -254,7 +250,7 @@ const downloadTicketsExcel = (customTickets) => {
           </li>
 
           <li className="sidebar-item">
-            <div 
+            <div
               className={`sidebar-link ${visibleSection === 'view' ? 'active' : ''}`}
               onClick={showViewData}
             >
@@ -264,7 +260,7 @@ const downloadTicketsExcel = (customTickets) => {
           </li>
 
           <li className="sidebar-item">
-            <div 
+            <div
               className={`sidebar-link ${visibleSection === 'tickets' ? 'active' : ''}`}
               onClick={showTickets}
             >
@@ -331,7 +327,7 @@ const downloadTicketsExcel = (customTickets) => {
                   <FaEnvelope className="metric-icon" />
                 </div>
               </div>
-              
+
               <div className="card" style={{ marginTop: '20px' }}>
                 <div className="card-header">
                   <h3>Welcome to the Admin Dashboard</h3>
@@ -391,21 +387,21 @@ const downloadTicketsExcel = (customTickets) => {
                             </a>
                           </td>
                           <td>
-                            <button 
+                            <button
                               onClick={() => handleStartEdit(event)}
                               className="action-btn edit"
                               title="Edit Event"
                             >
                               <FaEdit /> Edit
                             </button>
-                            <button 
+                            <button
                               onClick={() => handleDuplicate(event)}
                               className="action-btn duplicate"
                               title="Duplicate Event"
                             >
                               <FaCopy /> Duplicate
                             </button>
-                            <button 
+                            <button
                               onClick={() => handleDelete(event.id)}
                               className="action-btn delete"
                               title="Delete Event"
@@ -468,9 +464,9 @@ const downloadTicketsExcel = (customTickets) => {
                   const dateStr = ticket.event_date?.split('T')[0];
                   const key = `${ticket.event_name}|${ticket.event_city}|${dateStr}`;
                   if (!uniqueBookedEvents.some(e => e.key === key)) {
-                    const bookingsCount = tickets.filter(t => 
-                      t.event_name === ticket.event_name && 
-                      t.event_city === ticket.event_city && 
+                    const bookingsCount = tickets.filter(t =>
+                      t.event_name === ticket.event_name &&
+                      t.event_city === ticket.event_city &&
                       t.event_date?.split('T')[0] === dateStr
                     ).length;
 
@@ -517,7 +513,7 @@ const downloadTicketsExcel = (customTickets) => {
                                   <td>{evt.event_date}</td>
                                   <td><strong style={{ color: '#4e73df' }}>{evt.bookingsCount}</strong></td>
                                   <td>
-                                    <button 
+                                    <button
                                       onClick={() => setSelectedEventForTickets(evt)}
                                       className="download-btn"
                                       style={{ padding: '4px 10px', fontSize: '0.8rem', background: '#4e73df' }}
@@ -536,7 +532,7 @@ const downloadTicketsExcel = (customTickets) => {
                     </>
                   );
                 } else {
-                  const filtered = tickets.filter(t => 
+                  const filtered = tickets.filter(t =>
                     t.event_name === selectedEventForTickets.event_name &&
                     t.event_city === selectedEventForTickets.event_city &&
                     t.event_date?.split('T')[0] === selectedEventForTickets.event_date
@@ -545,7 +541,7 @@ const downloadTicketsExcel = (customTickets) => {
                     <>
                       <div className="card-header" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '15px' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
-                          <button 
+                          <button
                             onClick={() => setSelectedEventForTickets(null)}
                             className="download-btn"
                             style={{ padding: '6px 12px', background: '#5a5c69' }}
@@ -576,7 +572,7 @@ const downloadTicketsExcel = (customTickets) => {
                                 <th>Date Booked</th>
                               </tr>
                             </thead>
-                            <tbody> 
+                            <tbody>
                               {filtered.map((ticket, index) => (
                                 <tr key={index}>
                                   <td>{ticket.id}</td>
@@ -607,12 +603,12 @@ const downloadTicketsExcel = (customTickets) => {
           <div className="admin-modal-content">
             <button className="admin-modal-close" onClick={() => setEditingEvent(null)}>✖</button>
             <h2>Edit Event: {editingEvent.event_name}</h2>
-            <EditEventForm 
-              event={editingEvent} 
+            <EditEventForm
+              event={editingEvent}
               onSuccess={() => {
                 setEditingEvent(null);
                 fetchEvents();
-              }} 
+              }}
             />
           </div>
         </div>
@@ -648,11 +644,11 @@ const AddEventForm = ({ prefillData, onSuccess }) => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     const data = new FormData();
-      Object.entries(formData).forEach(([key, value]) => {
-        if (value !== null) {
-          data.append(key, value);
-        }
-      });
+    Object.entries(formData).forEach(([key, value]) => {
+      if (value !== null) {
+        data.append(key, value);
+      }
+    });
 
     try {
       await axios.post('http://localhost:5000/api/events', data);
@@ -661,6 +657,7 @@ const AddEventForm = ({ prefillData, onSuccess }) => {
     } catch (error) {
       console.error('Error adding event:', error);
       alert('Failed to add event');
+
     }
   };
 
@@ -682,26 +679,26 @@ const AddEventForm = ({ prefillData, onSuccess }) => {
         <label>City</label>
         <input type="text" name="city" value={formData.city} placeholder="Enter City" onChange={handleChange} required />
       </div>
-        <div className="form-group">
-          <label>Ticket Price (INR)</label>
-          <input type="number" name="ticketPrice" value={formData.ticketPrice} placeholder="Enter Price" onChange={handleChange} required />
-        </div>
-        <div className="form-group">
-          <label>Performer Ticket Price (INR)</label>
-          <input type="number" name="performerTicketPrice" value={formData.performerTicketPrice} placeholder="Enter Performer Price" onChange={handleChange} />
-        </div>
-        <div className="form-group">
-          <label>Audience Ticket Price (INR)</label>
-          <input type="number" name="audienceTicketPrice" value={formData.audienceTicketPrice} placeholder="Enter Audience Price" onChange={handleChange} />
-        </div>
-        <div className="form-group">
-          <label>QR Code Image (optional)</label>
-          <input type="file" name="qrCode" accept="image/*" onChange={handleChange} />
-        </div>
-        <div className="form-group full-width">
-          <label>Ticketing URL (optional)</label>
-          <input type="text" name="ticketing_url" value={formData.ticketing_url} placeholder="Enter external ticketing URL" onChange={handleChange} />
-        </div>
+      <div className="form-group">
+        <label>Ticket Price (INR)</label>
+        <input type="number" name="ticketPrice" value={formData.ticketPrice} placeholder="Enter Price" onChange={handleChange} required />
+      </div>
+      <div className="form-group">
+        <label>Performer Ticket Price (INR)</label>
+        <input type="number" name="performerTicketPrice" value={formData.performerTicketPrice} placeholder="Enter Performer Price" onChange={handleChange} />
+      </div>
+      <div className="form-group">
+        <label>Audience Ticket Price (INR)</label>
+        <input type="number" name="audienceTicketPrice" value={formData.audienceTicketPrice} placeholder="Enter Audience Price" onChange={handleChange} />
+      </div>
+      <div className="form-group">
+        <label>QR Code Image (optional)</label>
+        <input type="file" name="qrCode" accept="image/*" onChange={handleChange} />
+      </div>
+      <div className="form-group full-width">
+        <label>Ticketing URL (optional)</label>
+        <input type="text" name="ticketing_url" value={formData.ticketing_url} placeholder="Enter external ticketing URL" onChange={handleChange} />
+      </div>
       <div className="form-group">
         <label>Event Time</label>
         <input type="time" name="eventTime" value={formData.eventTime} onChange={handleChange} required />
@@ -776,9 +773,9 @@ const EditEventForm = ({ event, onSuccess }) => {
         <label>City</label>
         <input type="text" name="city" value={formData.city} onChange={handleChange} required />
       </div>
-        <div className="form-group">
-          <input type="text" name="ticketing_url" value={formData.ticketing_url} onChange={handleChange} />
-        </div>
+      <div className="form-group">
+        <input type="text" name="ticketing_url" value={formData.ticketing_url} onChange={handleChange} />
+      </div>
       <div className="form-group full-width">
         <label>Upload New Poster Image (Optional)</label>
         <input type="file" name="poster" accept="image/*" onChange={handleChange} />
