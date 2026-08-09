@@ -119,19 +119,16 @@ app.get('/api/events', (req, res) => {
 
     const events = results.map(event => {
       let filename = event.poster;
-      if (filename.startsWith("uploads/")) {
+      if (filename && filename.startsWith("uploads/")) {
         filename = filename.replace("/uploads/", "");
-      }
-      else if (filename.startsWith("/uploads/")) {
+      } else if (filename && filename.startsWith("/uploads/")) {
         filename = filename.replace("/uploads/", "");
       }
 
-
-      // console.log("After fix poster:", filename); 
+      // console.log("After fix poster:", filename);
       return {
-
         ...event,
-        poster: `http://localhost:${port}/uploads/${filename}`
+        poster: filename ? `http://localhost:${port}/uploads/${filename}` : null
       };
     });
 
@@ -172,42 +169,43 @@ app.put('/api/events/:id', upload.fields([{ name: 'poster', maxCount: 1 }, { nam
            WHERE id = ?`;
     values = [eventName, eventDate, venue, city, ticketPrice, eventTime, ticketing_url, performerTicketPrice || null, audienceTicketPrice || null, null, id];
   }
-  
+
   db.query(sql, values, (err, result) => {
-  if (err) return res.status(500).json({ error: err.message });
-  res.status(200).json({ message: 'Event updated successfully' });
-});
+    if (err) return res.status(500).json({ error: err.message });
+    res.status(200).json({ message: 'Event updated successfully' });
+  });
 });
 
 app.post('/api/reservations', upload.single('payment_screenshot'), (req, res) => {
   console.log('Reservation route hit');
   console.log('Request body:', req.body);
 
-  const { event_name, event_city, event_date, user_name, phone_number, email } = req.body;
+  const { event_name, event_city, event_date, user_name, phone_number, email, ticket_type, amount } = req.body;
   const paymentScreenshotFile = req.file ? req.file.filename : null;
 
-  const sql = `
-          INSERT INTO reservations (event_name, event_city, event_date, user_name, phone_number, email, payment_screenshot)
-            VALUES (?, ?, ?, ?, ?, ?, ?)
-      `;
-
-  const values = [event_name, event_city, event_date, user_name, phone_number, email, paymentScreenshotFile];
-
-  db.query(sql, values, async (err, result) => {
-    if (err) {
-      console.error('Error saving reservation:', err);
+  // Validate: if event has a QR code, payment screenshot is mandatory
+  db.query('SELECT qr_code FROM events WHERE event_name = ?', [event_name], (qrErr, qrResults) => {
+    if (qrErr) {
+      console.error('Error fetching event QR code:', qrErr);
       return res.status(500).json({ error: 'Database error' });
     }
 
-    // Conditional validation: if the related event has a QR code, require payment screenshot
-    db.query('SELECT qr_code FROM events WHERE event_name = ?', [event_name], (qrErr, qrResults) => {
-      if (qrErr) {
-        console.error('Error fetching event QR code:', qrErr);
+    const hasQr = qrResults.length && qrResults[0].qr_code;
+    if (hasQr && !paymentScreenshotFile) {
+      return res.status(400).json({ error: 'Payment screenshot required for events with QR code.' });
+    }
+
+    const sql = `
+      INSERT INTO reservations (event_name, event_city, event_date, user_name, phone_number, email, payment_screenshot, ticket_type, amount)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `;
+
+    const values = [event_name, event_city, event_date, user_name, phone_number, email, paymentScreenshotFile, ticket_type || null, amount || null];
+
+    db.query(sql, values, async (err, result) => {
+      if (err) {
+        console.error('Error saving reservation:', err);
         return res.status(500).json({ error: 'Database error' });
-      }
-      const hasQr = qrResults.length && qrResults[0].qr_code;
-      if (hasQr && !paymentScreenshotFile) {
-        return res.status(400).json({ error: 'Payment screenshot required for events with QR code.' });
       }
 
       // Send confirmation email in the background
@@ -226,8 +224,6 @@ app.post('/api/reservations', upload.single('payment_screenshot'), (req, res) =>
 
       res.status(200).json({ message: 'Reservation saved successfully' });
     });
-
-
   });
 });
 
@@ -261,7 +257,7 @@ app.get('/api/reservations', (req, res) => {
       console.error('Error fetching reservations:', err);
       return res.status(500).json({ error: 'Database error' });
     }
-    console.log('Fetched reservations from front end', results);
+    //console.log('Fetched reservations from front end', results);
     res.json(results);
   });
 });

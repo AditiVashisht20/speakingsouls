@@ -16,8 +16,8 @@ const Footer = () => {
         {/* Contact Info */}
         <div className="footer-contact">
           <h3>Contact Us</h3>
-          <p>📧 support@eventzone.com</p>
-          <p>📞 +91 98765 43210</p>
+          <p>📧speakingsouls@gmail.com</p>
+          <p>📞 +91 99884 54830</p>
           <p>📍 Chandigarh, India</p>
         </div>
 
@@ -26,10 +26,10 @@ const Footer = () => {
           <h3>Follow Us</h3>
           <div className="social-icons">
             {/* <a href="https://facebook.com" target="_blank" rel="noreferrer"><FaFacebook /></a> */}
-            <a href="https://instagram.com" target="_blank" rel="noreferrer"><FaInstagram /></a>
+            <a href="https://www.instagram.com/_speakingsouls?igsh=ZjN0amt4d3VqZXFl" target="_blank" rel="noreferrer"><FaInstagram /></a>
             {/* <a href="https://twitter.com" target="_blank" rel="noreferrer"><FaTwitter /></a> */}
             {/* <a href="https://youtube.com" target="_blank" rel="noreferrer"><FaYoutube /></a> */}
-            <a href="https://wa.me/9876543210" target="_blank" rel="noreferrer"><FaWhatsapp /></a>
+            <a href="https://wa.me/9988454830" target="_blank" rel="noreferrer"><FaWhatsapp /></a>
           </div>
         </div>
 
