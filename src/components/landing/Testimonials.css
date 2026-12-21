@@ -1,0 +1,128 @@
+.ss-testimonials {
+  overflow: hidden;
+}
+
+.ss-quote {
+  position: relative;
+  max-width: 920px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.ss-quote__mark {
+  position: absolute;
+  top: -0.42em;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--serif);
+  font-size: clamp(7rem, 14vw, 11rem);
+  line-height: 1;
+  color: var(--burgundy);
+  opacity: 0.35;
+  pointer-events: none;
+  user-select: none;
+}
+
+.ss-quote__stage {
+  position: relative;
+  min-height: 260px;
+  display: grid;
+  align-items: center;
+}
+
+.ss-quote__figure {
+  margin: 0;
+}
+
+.ss-quote__placeholder {
+  display: inline-block;
+  margin-bottom: 20px;
+  padding: 5px 12px;
+  border: 1px dashed var(--amber);
+  font-family: var(--label);
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--amber);
+}
+
+.ss-quote blockquote {
+  margin: 0 0 32px;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: clamp(1.15rem, 1.9vw, 1.6rem);
+  line-height: 1.35;
+  color: var(--text);
+  text-wrap: balance;
+}
+
+.ss-quote figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ss-quote figcaption strong {
+  font-family: var(--label);
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.ss-quote figcaption span {
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+.ss-quote__controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  margin-top: 48px;
+}
+
+.ss-quote__btn {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: transparent;
+  transition: border-color 0.3s var(--ease), color 0.3s var(--ease);
+}
+
+.ss-quote__btn:hover {
+  border-color: var(--amber);
+  color: var(--amber);
+}
+
+.ss-quote__dots {
+  display: flex;
+  gap: 4px;
+}
+
+.ss-quote__dot {
+  width: 28px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  position: relative;
+}
+
+.ss-quote__dot::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 2px;
+  background: var(--line-strong);
+  transition: background-color 0.4s var(--ease);
+}
+
+.ss-quote__dot.is-active::after {
+  background: var(--amber);
+}

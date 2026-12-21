@@ -1,0 +1,224 @@
+.ss-nav {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 50;
+  border-bottom: 1px solid var(--line);
+  background: rgba(255, 249, 236, 0.94);
+  backdrop-filter: blur(14px);
+  transition: background-color 0.45s var(--ease), border-color 0.45s var(--ease), backdrop-filter 0.45s var(--ease);
+}
+
+.ss-nav.is-solid {
+  box-shadow: 0 10px 30px -20px rgba(15, 61, 44, 0.45);
+}
+
+/* ---------- Logo ---------- */
+
+.ss-logo {
+  display: block;
+  flex-shrink: 0;
+}
+
+.ss-logo img {
+  display: block;
+  width: auto;
+  height: 86px;
+  transition: height 0.45s var(--ease);
+}
+
+.ss-nav.is-solid .ss-logo img {
+  height: 72px;
+}
+
+/* backdrop-filter would make the header the containing block for the
+   fixed mobile menu, so it is switched off while the menu is open. */
+.ss-nav.is-open {
+  background: var(--bg);
+  backdrop-filter: none;
+}
+
+.ss-nav__inner {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  height: 100px;
+  transition: height 0.45s var(--ease);
+}
+
+.ss-nav.is-solid .ss-nav__inner {
+  height: 84px;
+}
+
+/* ---------- Wordmark ---------- */
+
+.ss-wordmark {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+  font-family: var(--serif);
+  font-size: 1.3rem;
+  line-height: 1;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.ss-wordmark__speaking {
+  font-weight: 500;
+}
+
+.ss-wordmark__souls {
+  font-style: italic;
+  color: var(--amber);
+}
+
+.ss-wordmark__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--yellow);
+}
+
+/* ---------- Links ---------- */
+
+.ss-nav__links {
+  display: flex;
+  gap: 34px;
+  margin-left: auto;
+}
+
+.ss-nav__link {
+  position: relative;
+  padding: 6px 0;
+  font-family: var(--label);
+  font-size: 0.86rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  transition: color 0.3s var(--ease);
+}
+
+.ss-nav__link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--amber);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.4s var(--ease);
+}
+
+.ss-nav__link:hover,
+.ss-nav__link.is-active {
+  color: var(--text);
+}
+
+.ss-nav__link:hover::after,
+.ss-nav__link.is-active::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+.ss-nav__cta {
+  flex-shrink: 0;
+}
+
+.ss-nav__toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  margin-left: auto;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: transparent;
+}
+
+/* ---------- Mobile menu ---------- */
+
+.ss-mobile-menu {
+  position: fixed;
+  inset: 76px 0 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 40px var(--gutter) 40px;
+  background: var(--bg);
+  overflow-y: auto;
+}
+
+.ss-mobile-menu nav {
+  display: flex;
+  flex-direction: column;
+}
+
+.ss-mobile-menu__link {
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--serif);
+  font-size: clamp(1.5rem, 6.5vw, 2rem);
+  line-height: 1.1;
+}
+
+.ss-mobile-menu__num {
+  font-family: var(--label);
+  font-size: 0.75rem;
+  letter-spacing: 0.15em;
+  color: var(--amber);
+}
+
+.ss-mobile-menu__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-top: 40px;
+}
+
+.ss-mobile-menu__social {
+  display: flex;
+  gap: 12px;
+}
+
+.ss-mobile-menu__social a {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+}
+
+@media (max-width: 1080px) {
+  .ss-nav__links {
+    gap: 24px;
+  }
+}
+
+@media (max-width: 960px) {
+  .ss-nav__links,
+  .ss-nav__cta {
+    display: none;
+  }
+
+  .ss-nav__toggle {
+    display: inline-flex;
+  }
+
+  .ss-nav__inner,
+  .ss-nav.is-solid .ss-nav__inner {
+    height: 76px;
+  }
+
+  .ss-logo img,
+  .ss-nav.is-solid .ss-logo img {
+    height: 64px;
+  }
+}

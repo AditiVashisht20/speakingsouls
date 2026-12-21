@@ -1,0 +1,191 @@
+.ss-hero {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 140px 0 clamp(96px, 12vh, 140px);
+  overflow: hidden;
+  background: var(--green-deep);
+}
+
+/* Desktop: the photo occupies the right of the frame and fades into the
+   dark field where the type sits. Mobile: full-bleed behind the text. */
+.ss-hero__media {
+  position: absolute;
+  top: -2%;
+  right: 0;
+  width: 60%;
+  height: 104%;
+}
+
+.ss-hero__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 52% 50%;
+  filter: brightness(0.72) contrast(1.12) saturate(0.75) sepia(0.12);
+}
+
+/* Readability: darken the bottom and the left, where the text sits. */
+.ss-hero__shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(var(--shade-rgb), 0.7) 0%, rgba(var(--shade-rgb), 0) 22%, rgba(var(--shade-rgb), 0) 60%, var(--green-deep) 100%),
+    linear-gradient(90deg, var(--green-deep) 0%, var(--green-deep) 40%, rgba(var(--shade-rgb), 0.55) 55%, rgba(var(--shade-rgb), 0) 72%),
+    radial-gradient(ellipse at 72% 45%, rgba(var(--shade-rgb), 0) 30%, rgba(var(--shade-rgb), 0.55) 80%);
+}
+
+/* A warm spotlight pool over the performer. */
+.ss-hero__spot {
+  position: absolute;
+  top: -20%;
+  right: 8%;
+  width: min(70vw, 900px);
+  aspect-ratio: 1;
+  background: radial-gradient(closest-side, rgba(255, 203, 105, 0.2), rgba(255, 203, 105, 0) 70%);
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+.ss-hero__content {
+  position: relative;
+  z-index: 2;
+}
+
+.ss-hero__label {
+  margin: 0 0 28px;
+  font-family: var(--label);
+  font-size: clamp(0.7rem, 1vw, 0.8rem);
+  font-weight: 500;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.ss-hero__label span {
+  margin: 0 0.5em;
+  color: var(--amber);
+}
+
+.ss-hero__title {
+  margin: 0;
+  max-width: 13ch;
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: clamp(2.3rem, 4.4vw, 4.4rem);
+  line-height: 0.98;
+  letter-spacing: -0.025em;
+  color: var(--text);
+}
+
+.ss-hero__line {
+  display: block;
+}
+
+.ss-hero__mask {
+  display: inline-block;
+  overflow: hidden;
+  padding: 0.04em 0.06em 0.1em 0;
+  margin-right: 0.18em;
+  vertical-align: top;
+}
+
+.ss-hero__word {
+  display: inline-block;
+}
+
+.ss-hero__word.is-accent {
+  font-style: italic;
+  color: var(--amber);
+}
+
+.ss-hero__bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 28px;
+  margin-top: clamp(24px, 4vh, 40px);
+}
+
+.ss-hero__text {
+  max-width: 460px;
+  margin: 0;
+  font-size: clamp(0.95rem, 1.1vw, 1.05rem);
+  line-height: 1.65;
+  color: var(--muted);
+}
+
+.ss-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.ss-hero__scroll {
+  position: absolute;
+  left: 50%;
+  bottom: 22px;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  transform: translateX(-50%);
+  font-family: var(--label);
+  font-size: 0.66rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.ss-hero__scroll-line {
+  position: relative;
+  width: 1px;
+  height: 46px;
+  overflow: hidden;
+  background: var(--line);
+}
+
+.ss-hero__scroll-line::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--amber);
+  animation: ss-scroll-cue 2.2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+@keyframes ss-scroll-cue {
+  0% { transform: translateY(-100%); }
+  60%, 100% { transform: translateY(100%); }
+}
+
+@media (max-width: 900px) {
+  .ss-hero__media {
+    width: 100%;
+  }
+
+  .ss-hero__shade {
+    background: linear-gradient(180deg, rgba(var(--shade-rgb), 0.65) 0%, rgba(var(--shade-rgb), 0.3) 30%, rgba(var(--shade-rgb), 0.8) 62%, var(--green-deep) 100%);
+  }
+}
+
+@media (max-width: 720px) {
+  .ss-hero {
+    padding-bottom: 110px;
+  }
+
+  .ss-hero__media img {
+    object-position: 52% 40%;
+  }
+
+  .ss-hero__actions,
+  .ss-hero__actions .ss-btn {
+    width: 100%;
+  }
+
+  .ss-hero__scroll {
+    display: none;
+  }
+}

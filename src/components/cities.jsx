@@ -44,11 +44,12 @@ function Cities() {
         if (thumbsRef.current) {
             const activeThumb = thumbsRef.current.querySelector(".active-thumb");
             if (activeThumb) {
-                activeThumb.scrollIntoView({
-                    behavior: "smooth",
-                    block: "nearest",
-                    inline: "center"
-                });
+                const container = thumbsRef.current;
+                const thumbLeft = activeThumb.offsetLeft;
+                const thumbWidth = activeThumb.offsetWidth;
+                const containerWidth = container.offsetWidth;
+                const scrollTarget = thumbLeft - containerWidth / 2 + thumbWidth / 2;
+                container.scrollTo({ left: scrollTarget, behavior: "smooth" });
             }
         }
     }, [current]);

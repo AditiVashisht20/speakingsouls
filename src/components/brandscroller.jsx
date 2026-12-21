@@ -8,9 +8,9 @@ const venues = [
   { logo: '/images/venues/Venue logos for website/Comedy County.png', name: 'Comedy County' },
   { logo: '/images/venues/Venue logos for website/Costa Coffee.png', name: 'Costa Coffee' },
   { logo: '/images/venues/Venue logos for website/Garuda Mall.png', name: 'Garuda Mall' },
-  { logo: '/images/venues/Venue logos for website/Horizontal logo black.png', name: 'Under The Mango Tree' },
+  { logo: '/images/venues/Venue logos for website/Horizontal logo black.png', name: 'The Bira Taproom' },
   { logo: '/images/venues/Venue logos for website/Jashn_Studios-removebg-preview.png', name: 'Jashn Studios' },
-  { logo: '/images/venues/Venue logos for website/Logo.jpg', name: 'The Piano Man' },
+  { logo: '/images/venues/Venue logos for website/Logo.jpg', name: 'Settl' },
   { logo: '/images/venues/Venue logos for website/Method.png', name: 'Method' },
   { logo: '/images/venues/Venue logos for website/Mukti Manch.jpg', name: 'Mukti Manch' },
   { logo: '/images/venues/Venue logos for website/NBC.jpeg', name: 'Nothing Before Coffee' },
@@ -18,11 +18,11 @@ const venues = [
   { logo: '/images/venues/Venue logos for website/SOCIAL Logo.avif', name: 'Social' },
   { logo: '/images/venues/Venue logos for website/Sheroes.jpeg', name: 'Sheroes Hangout' },
   { logo: '/images/venues/Venue logos for website/Starbucks logo.png', name: 'Starbucks' },
-  { logo: '/images/venues/Venue logos for website/TBC original-01-1.png', name: 'The Boardroom Cafe' },
-  { logo: '/images/venues/Venue logos for website/WhatsApp Image 2025-07-04 at 7.45.49 PM.jpeg', name: 'The Third Space' },
+  { logo: '/images/venues/Venue logos for website/TBC original-01-1.png', name: 'The Beer Cafe' },
+  { logo: '/images/venues/Venue logos for website/WhatsApp Image 2025-07-04 at 7.45.49 PM.jpeg', name: 'Kitaabghar' },
   { logo: '/images/venues/Venue logos for website/housr_co_living_logo.jpeg', name: 'Housr' },
   { logo: '/images/venues/Venue logos for website/tapri.jpeg', name: 'Tapri' },
-  { logo: '/images/venues/Venue logos for website/tot studio.jpeg', name: 'Tales Over Tea' },
+  { logo: '/images/venues/Venue logos for website/tot studio.jpeg', name: 'TOT' },
 ];
 
 const BrandScroller = () => {

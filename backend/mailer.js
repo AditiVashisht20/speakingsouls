@@ -35,6 +35,12 @@ transporter.verify((error, success) => {
 // HTML Email Template
 // --------------------------------------------------
 
+// "2026-12-25" -> "25-12-2026" (same date format as the website).
+const toDMY = (value) => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(value || '').trim());
+  return m ? `${m[3]}-${m[2]}-${m[1]}` : value;
+};
+
 function bookingConfirmationTemplate({
   user_name,
   event_name,
@@ -62,7 +68,7 @@ function bookingConfirmationTemplate({
         </p>
 
         <p>
-          <strong>Date:</strong> ${event_date}
+          <strong>Date:</strong> ${toDMY(event_date)}
         </p>
 
         <p>

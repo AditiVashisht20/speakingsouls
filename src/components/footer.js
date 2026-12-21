@@ -18,7 +18,7 @@ const Footer = () => {
           <h3>Contact Us</h3>
           <p>📧speakingsouls@gmail.com</p>
           <p>📞 +91 99884 54830</p>
-          <p>📍 Chandigarh, India</p>
+          {/* <p>📍 Chandigarh, India</p> */}
         </div>
 
         {/* Social Media */}
