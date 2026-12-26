@@ -10,6 +10,7 @@ const EVENTS_PER_PAGE = 10;
 const BOOKINGS_PER_PAGE = 5;
 const EVENT_BOOKINGS_PER_PAGE = 10;
 const TICKET_EVENTS_PER_PAGE = 10;
+const CONTACTS_PER_PAGE = 10;
 
 // Splits a list into pages. The page is clamped so that when the list shrinks
 // (e.g. after a delete) we never land on an empty page.
@@ -91,6 +92,7 @@ const AdminPanel = () => {
   const [eventPage, setEventPage] = useState(1);
   const [bookingPage, setBookingPage] = useState(1);
   const [eventBookingsPage, setEventBookingsPage] = useState(1);
+  const [contactsPage, setContactsPage] = useState(1);
   const [ticketEventsPage, setTicketEventsPage] = useState(1);
   // const [ticketSearchQuery, setTicketSearchQuery] = useState('');
   const navigate = useNavigate();
@@ -346,6 +348,7 @@ const AdminPanel = () => {
     (a, b) => String(b.date_booked || '').localeCompare(String(a.date_booked || '')) || b.id - a.id
   );
   const bookingPages = paginate(latestBookings, bookingPage, BOOKINGS_PER_PAGE);
+  const contactPages = paginate(bookingData, contactsPage, CONTACTS_PER_PAGE);
 
   return (
     <div className="dashboard-container">
@@ -696,8 +699,8 @@ const AdminPanel = () => {
                       </tr>
                     </thead>
                     <tbody>
-                      {bookingData.map((entry, index) => (
-                        <tr key={index}>
+                      {contactPages.items.map((entry, index) => (
+                        <tr key={contactPages.start + index}>
                           <td>{entry.name}</td>
                           <td>{entry.email}</td>
                           <td>{entry.contact}</td>
@@ -709,6 +712,14 @@ const AdminPanel = () => {
                 ) : (
                   <p>No bookings found.</p>
                 )}
+
+                <Pagination
+                  label="Contact query pages"
+                  pages={contactPages}
+                  total={bookingData.length}
+                  perPage={CONTACTS_PER_PAGE}
+                  onChange={setContactsPage}
+                />
               </div>
             </div>
           )}
